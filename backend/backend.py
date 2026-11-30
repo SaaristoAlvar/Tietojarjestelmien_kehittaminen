@@ -1,4 +1,5 @@
 import json
+from threading import Lock
 from urllib.error import URLError
 from urllib.request import urlopen
 
@@ -6,6 +7,11 @@ from flask import Flask, jsonify, request, send_from_directory
 
 app = Flask(__name__, static_folder="../frontend", static_url_path="")
 MPS_SOURCE_URL = "https://users.metropolia.fi/~peterh/mps.json"
+
+# Load the remote list on the first API request, then serve all lookups from
+# this process's memory until the backend restarts.
+_mps_cache = None
+_mps_cache_lock = Lock()
 
 CONSTITUENCY_ALIASES = {
     "helsinki": "Helsinki",
@@ -61,6 +67,19 @@ def fetch_mps():
     return data
 
 
+def get_cached_mps():
+    global _mps_cache
+
+    if _mps_cache is None:
+        # Keep the check inside the lock too, so concurrent first requests do
+        # not trigger multiple downloads.
+        with _mps_cache_lock:
+            if _mps_cache is None:
+                _mps_cache = fetch_mps()
+
+    return _mps_cache
+
+
 def source_error():
     return jsonify({"error": "Could not fetch MP data from the source"}), 502
 
@@ -90,7 +109,7 @@ def filter_by_constituency(members, value):
 @app.route('/api/mps', methods=['GET'])
 def list_mps():
     try:
-        members = fetch_mps()
+        members = get_cached_mps()
     except (OSError, URLError, TimeoutError, ValueError):
         return source_error()
 
@@ -108,7 +127,7 @@ def list_mps():
 @app.route('/api/mps/constituency/<path:constituency>', methods=['GET'])
 def list_mps_by_constituency(constituency):
     try:
-        members = fetch_mps()
+        members = get_cached_mps()
     except (OSError, URLError, TimeoutError, ValueError):
         return source_error()
 
@@ -118,7 +137,7 @@ def list_mps_by_constituency(constituency):
 @app.route('/api/mps/<int:person_number>', methods=['GET'])
 def get_mp(person_number):
     try:
-        members = fetch_mps()
+        members = get_cached_mps()
     except (OSError, URLError, TimeoutError, ValueError):
         return source_error()
 

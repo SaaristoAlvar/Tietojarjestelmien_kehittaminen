@@ -9,19 +9,19 @@ const API_BASE_URL =
 
 // Vaalipiirit (vakaat tunnisteet + näyttönimet)
 const CONSTITUENCIES = [
-  { id: "helsinki", name: "Helsingin vaalipiiri" },
-  { id: "uusimaa", name: "Uudenmaan vaalipiiri" },
-  { id: "varsinais-suomi", name: "Varsinais-Suomen vaalipiiri" },
-  { id: "pirkanmaa", name: "Pirkanmaan vaalipiiri" },
-  { id: "oulu", name: "Oulun vaalipiiri" },
-  { id: "lappi", name: "Lapin vaalipiiri" },
   { id: "ahvenanmaa", name: "Ahvenanmaan maakunnan vaalipiiri" },
+  { id: "helsinki", name: "Helsingin vaalipiiri" },
   { id: "hame", name: "Hämeen vaalipiiri" },
   { id: "kaakkois-suomi", name: "Kaakkois-Suomen vaalipiiri" },
   { id: "keski-suomi", name: "Keski-Suomen vaalipiiri" },
+  { id: "lappi", name: "Lapin vaalipiiri" },
+  { id: "oulu", name: "Oulun vaalipiiri" },
+  { id: "pirkanmaa", name: "Pirkanmaan vaalipiiri" },
   { id: "satakunta", name: "Satakunnan vaalipiiri" },
   { id: "savo-karjala", name: "Savo-Karjalan vaalipiiri" },
+  { id: "uusimaa", name: "Uudenmaan vaalipiiri" },
   { id: "vaasa", name: "Vaasan vaalipiiri" },
+  { id: "varsinais-suomi", name: "Varsinais-Suomen vaalipiiri" },
 ];
 
 // Esimerkkidata Eduskunnan avoimen datan kentillä (sisältää ä, ö, å ja puuttuvan puolueen)
