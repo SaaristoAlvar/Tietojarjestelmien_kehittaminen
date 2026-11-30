@@ -1,7 +1,7 @@
 // ============================================================
 // ASETUKSET: Vaihda USE_MOCK_DATA = false, kun backendin T08 API on valmis
 // ============================================================
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 const API_BASE_URL = "http://127.0.0.1:5000";
 
 // Vaalipiirit (vakaat tunnisteet + näyttönimet)
@@ -12,13 +12,19 @@ const CONSTITUENCIES = [
   { id: "pirkanmaa", name: "Pirkanmaan vaalipiiri" },
   { id: "oulu", name: "Oulun vaalipiiri" },
   { id: "lappi", name: "Lapin vaalipiiri" },
-  { id: "ahvenanmaa", name: "Ahvenanmaan maakunnan vaalipiiri" } // Tyhjä testitapaus (US03)
+  { id: "ahvenanmaa", name: "Ahvenanmaan maakunnan vaalipiiri" },
+  { id: "hame", name: "Hämeen vaalipiiri" },
+  { id: "kaakkois-suomi", name: "Kaakkois-Suomen vaalipiiri" },
+  { id: "keski-suomi", name: "Keski-Suomen vaalipiiri" },
+  { id: "satakunta", name: "Satakunnan vaalipiiri" },
+  { id: "savo-karjala", name: "Savo-Karjalan vaalipiiri" },
+  { id: "vaasa", name: "Vaasan vaalipiiri" },
 ];
 
 // Esimerkkidata Eduskunnan avoimen datan kentillä (sisältää ä, ö, å ja puuttuvan puolueen)
 const MOCK_RESPONSE_META = {
   source: "Eduskunnan avoin data (kehitysaineisto)",
-  updatedAt: "2026-11-29T18:00:00+02:00"
+  updatedAt: "2026-11-29T18:00:00+02:00",
 };
 
 const MOCK_MPS = [
@@ -28,7 +34,7 @@ const MOCK_MPS = [
     sukunimi: "Mäkinen",
     viimeisinEduskuntaryhma: "Sosialidemokraattinen eduskuntaryhmä",
     viimeisinVaalipiiri: "Helsingin vaalipiiri",
-    vaalipiiriId: "helsinki"
+    vaalipiiriId: "helsinki",
   },
   {
     henkilonro: 1002,
@@ -36,7 +42,7 @@ const MOCK_MPS = [
     sukunimi: "Åkerman",
     viimeisinEduskuntaryhma: "Ruotsalainen eduskuntaryhmä",
     viimeisinVaalipiiri: "Helsingin vaalipiiri",
-    vaalipiiriId: "helsinki"
+    vaalipiiriId: "helsinki",
   },
   {
     henkilonro: 1003,
@@ -44,7 +50,7 @@ const MOCK_MPS = [
     sukunimi: "Österman",
     viimeisinEduskuntaryhma: null, // US02: puuttuvan puolueen testitapaus
     viimeisinVaalipiiri: "Helsingin vaalipiiri",
-    vaalipiiriId: "helsinki"
+    vaalipiiriId: "helsinki",
   },
   {
     henkilonro: 1004,
@@ -52,7 +58,7 @@ const MOCK_MPS = [
     sukunimi: "Kärkkäinen",
     viimeisinEduskuntaryhma: "Kansallisen kokoomuksen eduskuntaryhmä",
     viimeisinVaalipiiri: "Uudenmaan vaalipiiri",
-    vaalipiiriId: "uusimaa"
+    vaalipiiriId: "uusimaa",
   },
   {
     henkilonro: 1005,
@@ -60,7 +66,7 @@ const MOCK_MPS = [
     sukunimi: "Laine",
     viimeisinEduskuntaryhma: "Perussuomalaisten eduskuntaryhmä",
     viimeisinVaalipiiri: "Uudenmaan vaalipiiri",
-    vaalipiiriId: "uusimaa"
+    vaalipiiriId: "uusimaa",
   },
   {
     henkilonro: 1006,
@@ -68,7 +74,7 @@ const MOCK_MPS = [
     sukunimi: "Pöyhönen",
     viimeisinEduskuntaryhma: "Keskustan eduskuntaryhmä",
     viimeisinVaalipiiri: "Oulun vaalipiiri",
-    vaalipiiriId: "oulu"
+    vaalipiiriId: "oulu",
   },
   {
     henkilonro: 1007,
@@ -76,7 +82,7 @@ const MOCK_MPS = [
     sukunimi: "Ylä-Jääski",
     viimeisinEduskuntaryhma: "Vihreä eduskuntaryhmä",
     viimeisinVaalipiiri: "Pirkanmaan vaalipiiri",
-    vaalipiiriId: "pirkanmaa"
+    vaalipiiriId: "pirkanmaa",
   },
   {
     henkilonro: 1008,
@@ -84,7 +90,7 @@ const MOCK_MPS = [
     sukunimi: "Nyström",
     viimeisinEduskuntaryhma: "Vasemmistoliiton eduskuntaryhmä",
     viimeisinVaalipiiri: "Varsinais-Suomen vaalipiiri",
-    vaalipiiriId: "varsinais-suomi"
+    vaalipiiriId: "varsinais-suomi",
   },
   {
     henkilonro: 1009,
@@ -92,8 +98,8 @@ const MOCK_MPS = [
     sukunimi: "Näkkäläjärvi",
     viimeisinEduskuntaryhma: "Keskustan eduskuntaryhmä",
     viimeisinVaalipiiri: "Lapin vaalipiiri",
-    vaalipiiriId: "lappi"
-  }
+    vaalipiiriId: "lappi",
+  },
 ];
 
 // DOM-elementit
@@ -183,7 +189,7 @@ async function loadMpsForConstituency(constituencyId) {
     resultCountEl.textContent = "Tietojen haku epäonnistui.";
     showErrorStatus(
       "Edustajatietojen haku epäonnistui. Tarkista verkkoyhteys tai yritä uudelleen.",
-      () => loadMpsForConstituency(constituencyId)
+      () => loadMpsForConstituency(constituencyId),
     );
   }
 }
@@ -192,11 +198,13 @@ async function loadMpsForConstituency(constituencyId) {
 function fetchMockMps(constituencyId) {
   return new Promise((resolve) => {
     setTimeout(() => {
-      const members = MOCK_MPS.filter((mp) => mp.vaalipiiriId === constituencyId);
+      const members = MOCK_MPS.filter(
+        (mp) => mp.vaalipiiriId === constituencyId,
+      );
       resolve({
         source: MOCK_RESPONSE_META.source,
         updatedAt: MOCK_RESPONSE_META.updatedAt,
-        members
+        members,
       });
     }, 250);
   });
@@ -213,15 +221,34 @@ async function fetchApiMps(constituencyId) {
 
   const data = await response.json();
 
+  const normalizeMember = (mp) => {
+    const rawParty = mp.viimeisinEduskuntaryhma ?? mp.party ?? null;
+
+    return {
+      henkilonro: mp.henkilonro ?? mp.personNumber,
+      etunimet: mp.etunimet ?? mp.first,
+      sukunimi: mp.sukunimi ?? mp.last,
+      viimeisinEduskuntaryhma:
+        typeof rawParty === "string"
+          ? PARTY_NAMES[rawParty.toLocaleLowerCase("fi-FI")] || rawParty
+          : rawParty,
+      viimeisinVaalipiiri: mp.viimeisinVaalipiiri ?? mp.constituency ?? null,
+    };
+  };
+
   // Tukee sekä suoraa taulukkoa että { members, source, updatedAt } -rakennetta
   if (Array.isArray(data)) {
-    return { source: null, updatedAt: null, members: data };
+    return {
+      source: null,
+      updatedAt: null,
+      members: data.map(normalizeMember),
+    };
   }
 
   return {
     source: data.source || null,
     updatedAt: data.updatedAt || null,
-    members: data.members || []
+    members: (data.members || []).map(normalizeMember),
   };
 }
 
@@ -240,15 +267,17 @@ function renderFilteredList() {
 
   if (filtered.length === 0) {
     resultCountEl.textContent = `0 / ${currentMps.length} edustajaa`;
-    showStatus(`Haulla "${nameSearchInput.value.trim()}" ei löytynyt edustajia tästä vaalipiiristä.`, "empty");
+    showStatus(
+      `Haulla "${nameSearchInput.value.trim()}" ei löytynyt edustajia tästä vaalipiiristä.`,
+      "empty",
+    );
     return;
   }
 
   statusAreaEl.innerHTML = "";
-  resultCountEl.textContent =
-    query
-      ? `Näytetään ${filtered.length} / ${currentMps.length} edustajaa`
-      : `${filtered.length} edustajaa`;
+  resultCountEl.textContent = query
+    ? `Näytetään ${filtered.length} / ${currentMps.length} edustajaa`
+    : `${filtered.length} edustajaa`;
 
   filtered.forEach((mp) => {
     const li = document.createElement("li");
@@ -270,9 +299,13 @@ function renderFilteredList() {
 
     // US02: Puolue / eduskuntaryhmä (puuttuva arvo ei estä näkymistä)
     const partyEl = document.createElement("span");
-    const hasParty = Boolean(mp.viimeisinEduskuntaryhma && mp.viimeisinEduskuntaryhma.trim());
+    const hasParty = Boolean(
+      mp.viimeisinEduskuntaryhma && mp.viimeisinEduskuntaryhma.trim(),
+    );
     partyEl.className = hasParty ? "mp-party" : "mp-party mp-party--missing";
-    partyEl.textContent = hasParty ? mp.viimeisinEduskuntaryhma : "Puolue tuntematon";
+    partyEl.textContent = hasParty
+      ? mp.viimeisinEduskuntaryhma
+      : "Puolue tuntematon";
 
     li.appendChild(infoDiv);
     li.appendChild(partyEl);
@@ -322,5 +355,17 @@ function showErrorStatus(message, onRetry) {
   box.appendChild(button);
   statusAreaEl.appendChild(box);
 }
+
+const PARTY_NAMES = {
+  sdp: "Sosialidemokraattinen eduskuntaryhmä",
+  kok: "Kansallisen kokoomuksen eduskuntaryhmä",
+  ps: "Perussuomalaisten eduskuntaryhmä",
+  kesk: "Keskustan eduskuntaryhmä",
+  vihr: "Vihreä eduskuntaryhmä",
+  vas: "Vasemmistoliiton eduskuntaryhmä",
+  r: "Ruotsalainen eduskuntaryhmä",
+  kd: "Kristillisdemokraattinen eduskuntaryhmä",
+  liik: "Liike Nyt -eduskuntaryhmä",
+};
 
 init();
