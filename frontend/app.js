@@ -2,7 +2,10 @@
 // ASETUKSET: Vaihda USE_MOCK_DATA = false, kun backendin T08 API on valmis
 // ============================================================
 const USE_MOCK_DATA = false;
-const API_BASE_URL = "http://127.0.0.1:5000";
+const API_BASE_URL =
+  window.location.origin && window.location.origin !== "null"
+    ? window.location.origin
+    : "http://127.0.0.1:5000";
 
 // Vaalipiirit (vakaat tunnisteet + näyttönimet)
 const CONSTITUENCIES = [
@@ -110,6 +113,8 @@ const metaSourceEl = document.getElementById("meta-source");
 const metaUpdatedEl = document.getElementById("meta-updated");
 const statusAreaEl = document.getElementById("status-area");
 const mpListEl = document.getElementById("mp-list");
+const mpDetailDialog = document.getElementById("mp-detail-dialog");
+const mpDetailContent = document.getElementById("mp-detail-content");
 
 // Sovelluksen tila
 let currentConstituencyId = "";
@@ -233,6 +238,12 @@ async function fetchApiMps(constituencyId) {
           ? PARTY_NAMES[rawParty.toLocaleLowerCase("fi-FI")] || rawParty
           : rawParty,
       viimeisinVaalipiiri: mp.viimeisinVaalipiiri ?? mp.constituency ?? null,
+      syntymavuosi: mp.syntymavuosi ?? mp.bornYear ?? null,
+      syntymavuosiRaw: mp.bornYear ?? mp.syntymavuosi ?? null,
+      istumapaikka: mp.istumapaikka ?? mp.seatNumber ?? null,
+      ministeri: mp.minister ?? mp.ministeri ?? false,
+      twitter: mp.twitter ?? null,
+      picture: mp.picture ?? null,
     };
   };
 
@@ -286,9 +297,11 @@ function renderFilteredList() {
     const infoDiv = document.createElement("div");
     infoDiv.className = "mp-info";
 
-    const nameEl = document.createElement("p");
-    nameEl.className = "mp-name";
+    const nameEl = document.createElement("button");
+    nameEl.type = "button";
+    nameEl.className = "mp-name-button";
     nameEl.textContent = `${mp.etunimet || ""} ${mp.sukunimi || ""}`.trim();
+    nameEl.addEventListener("click", () => openMpDetails(mp));
 
     const constituencyEl = document.createElement("p");
     constituencyEl.className = "mp-constituency";
@@ -354,6 +367,97 @@ function showErrorStatus(message, onRetry) {
   box.appendChild(text);
   box.appendChild(button);
   statusAreaEl.appendChild(box);
+}
+
+async function openMpDetails(mp) {
+  mpDetailContent.innerHTML = "";
+  mpDetailContent.appendChild(
+    createDetailRow("Ladataan", "Haetaan edustajan lisätietoja..."),
+  );
+  mpDetailDialog.showModal();
+
+  try {
+    const personNumber = mp.henkilonro;
+    const response = await fetch(`${API_BASE_URL}/api/mps/${personNumber}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const data = await response.json();
+    mpDetailContent.innerHTML = "";
+
+    const name =
+      `${data.first || mp.etunimet || ""} ${data.last || mp.sukunimi || ""}`.trim();
+    const title = document.createElement("h2");
+    title.className = "mp-detail-title";
+    title.textContent = name;
+    mpDetailContent.appendChild(title);
+
+    mpDetailContent.appendChild(
+      createDetailRow(
+        "Vaalipiiri",
+        data.constituency || mp.viimeisinVaalipiiri || "Ei saatavilla",
+      ),
+    );
+    mpDetailContent.appendChild(
+      createDetailRow(
+        "Puolue",
+        PARTY_NAMES[(data.party || "").toLocaleLowerCase("fi-FI")] ||
+          data.party ||
+          mp.viimeisinEduskuntaryhma ||
+          "Ei saatavilla",
+      ),
+    );
+    mpDetailContent.appendChild(
+      createDetailRow(
+        "Syntymävuosi",
+        data.bornYear ?? mp.syntymavuosiRaw ?? "Ei saatavilla",
+      ),
+    );
+    mpDetailContent.appendChild(
+      createDetailRow(
+        "Istumapaikka",
+        data.seatNumber ?? mp.istumapaikka ?? "Ei saatavilla",
+      ),
+    );
+    mpDetailContent.appendChild(
+      createDetailRow(
+        "Ministeri",
+        data.minister === true
+          ? "Kyllä"
+          : data.minister === false
+            ? "Ei"
+            : "Ei saatavilla",
+      ),
+    );
+
+    if (data.twitter) {
+      const row = createDetailRow("X / Twitter", "");
+      const link = document.createElement("a");
+      link.href = data.twitter;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = data.twitter;
+      row.querySelector("dd").appendChild(link);
+      mpDetailContent.appendChild(row);
+    }
+  } catch (error) {
+    mpDetailContent.innerHTML = "";
+    mpDetailContent.appendChild(
+      createDetailRow("Virhe", "Edustajan lisätietoja ei voitu hakea."),
+    );
+  }
+}
+
+function createDetailRow(label, value) {
+  const row = document.createElement("dl");
+  row.className = "mp-detail-row";
+
+  const term = document.createElement("dt");
+  term.textContent = label;
+  const description = document.createElement("dd");
+  description.textContent = value;
+
+  row.append(term, description);
+  return row;
 }
 
 const PARTY_NAMES = {

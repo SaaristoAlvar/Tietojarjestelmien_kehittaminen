@@ -1,61 +1,80 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fi">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kansanedustajat vaalipiireittäin</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <header class="site-header">
-    <div class="container">
-      <h1>Kansanedustajat vaalipiireittäin</h1>
-      <p class="subtitle">Valitse vaalipiiri nähdäksesi alueen kansanedustajat ja eduskuntaryhmät.</p>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- US01 & US14: Vaalipiirin valinta ja nimihaku -->
-    <section class="controls" aria-label="Suodattimet">
-      <div class="control-group">
-        <label for="constituency-select">Vaalipiiri</label>
-        <select id="constituency-select" name="constituency">
-          <option value="">-- Valitse vaalipiiri --</option>
-        </select>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kansanedustajat vaalipiireittäin</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <h1>Kansanedustajat vaalipiireittäin</h1>
+        <p class="subtitle">
+          Valitse vaalipiiri nähdäksesi alueen kansanedustajat ja
+          eduskuntaryhmät.
+        </p>
       </div>
+    </header>
 
-      <div class="control-group">
-        <label for="name-search">Etsi edustajaa nimellä</label>
-        <input
-          type="search"
-          id="name-search"
-          name="search"
-          placeholder="Esim. Mäkinen, Österman, Åkerman..."
-          autocomplete="off"
-          disabled
-        >
-      </div>
-    </section>
+    <main class="container">
+      <!-- US01 & US14: Vaalipiirin valinta ja nimihaku -->
+      <section class="controls" aria-label="Suodattimet">
+        <div class="control-group">
+          <label for="constituency-select">Vaalipiiri</label>
+          <select id="constituency-select" name="constituency">
+            <option value="">-- Valitse vaalipiiri --</option>
+          </select>
+        </div>
 
-    <!-- US13: Datan lähde ja päivitysaika -->
-    <section class="meta-bar" aria-live="polite">
-      <div id="result-count" class="result-count">Valitse vaalipiiri listasta.</div>
-      <div id="data-meta" class="data-meta">
-        <span>Lähde: <strong id="meta-source">Ei saatavilla</strong></span>
-        <span aria-hidden="true">•</span>
-        <span>Päivitetty: <strong id="meta-updated">Ei saatavilla</strong></span>
-      </div>
-    </section>
+        <div class="control-group">
+          <label for="name-search">Etsi edustajaa nimellä</label>
+          <input
+            type="search"
+            id="name-search"
+            name="search"
+            placeholder="Esim. Mäkinen, Österman, Åkerman..."
+            autocomplete="off"
+            disabled
+          />
+        </div>
+      </section>
 
-    <!-- US03: Lataus-, tyhjä- ja virhetilat -->
-    <div id="status-area" class="status-area" aria-live="polite"></div>
+      <!-- US13: Datan lähde ja päivitysaika -->
+      <section class="meta-bar" aria-live="polite">
+        <div id="result-count" class="result-count">
+          Valitse vaalipiiri listasta.
+        </div>
+        <div id="data-meta" class="data-meta">
+          <span>Lähde: <strong id="meta-source">Ei saatavilla</strong></span>
+          <span aria-hidden="true">•</span>
+          <span
+            >Päivitetty: <strong id="meta-updated">Ei saatavilla</strong></span
+          >
+        </div>
+      </section>
 
-    <!-- US01 & US02: Edustajalista -->
-    <section aria-label="Edustajalista">
-      <ul id="mp-list" class="mp-list"></ul>
-    </section>
-  </main>
+      <!-- US03: Lataus-, tyhjä- ja virhetilat -->
+      <div id="status-area" class="status-area" aria-live="polite"></div>
 
-  <script src="app.js"></script>
-</body>
+      <!-- US01 & US02: Edustajalista -->
+      <section aria-label="Edustajalista">
+        <ul id="mp-list" class="mp-list"></ul>
+      </section>
+    </main>
+
+    <dialog id="mp-detail-dialog" class="mp-detail-dialog">
+      <button
+        type="button"
+        class="mp-detail-close"
+        aria-label="Sulje"
+        onclick="document.getElementById('mp-detail-dialog').close()"
+      >
+        ×
+      </button>
+      <div id="mp-detail-content"></div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
 </html>
