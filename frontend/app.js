@@ -1,7 +1,7 @@
 // ============================================================
 // ASETUKSET: Vaihda USE_MOCK_DATA = false, kun backendin T08 API on valmis
 // ============================================================
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 const API_BASE_URL =
   window.location.origin && window.location.origin !== "null"
     ? window.location.origin
