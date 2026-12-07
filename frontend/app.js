@@ -425,11 +425,22 @@ function renderFilteredList() {
       : "Puolue tuntematon";
 
     li.appendChild(infoDiv);
+
+    const partyColor = PARTY_COLORS[mp.viimeisinEduskuntaryhma];
+
+    if (partyColor) {
+      partyEl.style.backgroundColor = partyColor;
+      partyEl.style.color = "#ffffff";
+
+      if (["#FFDE00", "#F5C542", "#61BF1A"].includes(partyColor)) {
+        partyEl.style.color = "#222222";
+      }
+    }
+
     li.appendChild(partyEl);
     mpListEl.appendChild(li);
   });
 }
-
 // US13: Lähde ja päivitysaika (ei arvata, jos tieto puuttuu)
 function updateMeta(source, updatedAt) {
   metaSourceEl.textContent = source || "Ei saatavilla";
@@ -566,6 +577,7 @@ function createDetailRow(label, value) {
 
 const PARTY_NAMES = {
   sdp: "Sosialidemokraattinen eduskuntaryhmä",
+  sd: "Sosialidemokraattinen eduskuntaryhmä",
   kok: "Kansallisen kokoomuksen eduskuntaryhmä",
   ps: "Perussuomalaisten eduskuntaryhmä",
   kesk: "Keskustan eduskuntaryhmä",
@@ -574,6 +586,18 @@ const PARTY_NAMES = {
   r: "Ruotsalainen eduskuntaryhmä",
   kd: "Kristillisdemokraattinen eduskuntaryhmä",
   liik: "Liike Nyt -eduskuntaryhmä",
+};
+
+const PARTY_COLORS = {
+  "Sosialidemokraattinen eduskuntaryhmä": "#E11931",
+  "Kansallisen kokoomuksen eduskuntaryhmä": "#0066A6",
+  "Perussuomalaisten eduskuntaryhmä": "#FFDE00",
+  "Keskustan eduskuntaryhmä": "#00954C",
+  "Vihreä eduskuntaryhmä": "#61BF1A",
+  "Vasemmistoliiton eduskuntaryhmä": "#D62976",
+  "Ruotsalainen eduskuntaryhmä": "#F5C542",
+  "Kristillisdemokraattinen eduskuntaryhmä": "#005B94",
+  "Liike Nyt -eduskuntaryhmä": "#B4148C",
 };
 
 init();
