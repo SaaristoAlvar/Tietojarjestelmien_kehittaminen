@@ -116,6 +116,11 @@ const mpListEl = document.getElementById("mp-list");
 const mpDetailDialog = document.getElementById("mp-detail-dialog");
 const mpDetailContent = document.getElementById("mp-detail-content");
 
+const partyStatsSection = document.getElementById("party-stats-section");
+const partyStatsTitle = document.getElementById("party-stats-title");
+const partyStatsSummary = document.getElementById("party-stats-summary");
+const partyStatsList = document.getElementById("party-stats-list");
+
 // Sovelluksen tila
 let currentConstituencyId = "";
 let currentMps = [];
@@ -142,6 +147,7 @@ async function handleConstituencyChange() {
   const selectedId = constituencySelect.value;
   currentConstituencyId = selectedId;
   nameSearchInput.value = "";
+clearPartyStats();
 
   if (!selectedId) {
     currentMps = [];
@@ -161,6 +167,7 @@ async function loadMpsForConstituency(constituencyId) {
   // US03: Tyhjennetään edellinen lista heti, ettei vanha data jää näkyviin virhetilassa
   currentMps = [];
   mpListEl.innerHTML = "";
+  clearPartyStats();
   nameSearchInput.disabled = true;
   resultCountEl.textContent = "Ladataan edustajia...";
   showStatus("Ladataan valitun vaalipiirin edustajia...", "loading");
@@ -178,17 +185,19 @@ async function loadMpsForConstituency(constituencyId) {
     nameSearchInput.disabled = currentMps.length === 0;
 
     if (currentMps.length === 0) {
+      clearPartyStats();
       resultCountEl.textContent = "0 edustajaa";
       showStatus("Valitussa vaalipiirissä ei ole edustajia.", "empty");
       return;
     }
 
     statusAreaEl.innerHTML = "";
+    clearPartyStats();
     renderFilteredList();
   } catch (error) {
     if (requestId !== activeRequestId) return;
 
-    currentMps = [];
+    currentMps = []; clearPartyStats();
     mpListEl.innerHTML = "";
     nameSearchInput.disabled = true;
     resultCountEl.textContent = "Tietojen haku epäonnistui.";
@@ -261,6 +270,100 @@ async function fetchApiMps(constituencyId) {
     updatedAt: data.updatedAt || null,
     members: (data.members || []).map(normalizeMember),
   };
+}
+
+// Puolueiden prosenttiosuudet valitussa vaalipiirissä
+function calculatePartyStats(members) {
+  const total = members.length;
+  if (total === 0) return [];
+
+  const counts = new Map();
+
+  members.forEach((mp) => {
+    const hasParty = Boolean(
+      mp.viimeisinEduskuntaryhma && mp.viimeisinEduskuntaryhma.trim(),
+    );
+    const partyName = hasParty
+      ? mp.viimeisinEduskuntaryhma.trim()
+      : "Puolue tuntematon";
+
+    counts.set(partyName, (counts.get(partyName) || 0) + 1);
+  });
+
+  return Array.from(counts.entries())
+    .map(([party, count]) => ({
+      party,
+      count,
+      percentage: (count / total) * 100,
+    }))
+    .sort(
+      (a, b) =>
+        b.count - a.count || a.party.localeCompare(b.party, "fi-FI"),
+    );
+}
+
+function clearPartyStats() {
+  if (!partyStatsSection || !partyStatsList) return;
+  partyStatsSection.hidden = true;
+  partyStatsList.innerHTML = "";
+  if (partyStatsSummary) partyStatsSummary.textContent = "";
+}
+
+function renderPartyStats() {
+  if (!partyStatsSection || !partyStatsList) return;
+
+  const stats = calculatePartyStats(currentMps);
+  if (stats.length === 0) {
+    clearPartyStats();
+    return;
+  }
+
+  const selectedConstituency = CONSTITUENCIES.find(
+    (c) => c.id === currentConstituencyId,
+  );
+  const constituencyName = selectedConstituency
+    ? selectedConstituency.name
+    : "Valittu vaalipiiri";
+
+  partyStatsTitle.textContent = `Puolueiden osuudet – ${constituencyName}`;
+  partyStatsSummary.textContent = `Yhteensä ${currentMps.length} edustajaa`;
+  partyStatsList.innerHTML = "";
+
+  stats.forEach(({ party, count, percentage }) => {
+    const li = document.createElement("li");
+    li.className = "party-stat-item";
+
+    const rowHeader = document.createElement("div");
+    rowHeader.className = "party-stat-row";
+
+    const nameEl = document.createElement("span");
+    nameEl.className =
+      party === "Puolue tuntematon"
+        ? "party-stat-name party-stat-name--missing"
+        : "party-stat-name";
+    nameEl.textContent = party;
+
+    const valueEl = document.createElement("span");
+    valueEl.className = "party-stat-value";
+    const formattedPct = percentage.toFixed(1).replace(".", ",");
+    const seatLabel = count === 1 ? "1 edustaja" : `${count} edustajaa`;
+    valueEl.textContent = `${formattedPct} % (${seatLabel})`;
+
+    rowHeader.append(nameEl, valueEl);
+
+    const barTrack = document.createElement("div");
+    barTrack.className = "party-stat-bar-track";
+
+    const barFill = document.createElement("div");
+    barFill.className = "party-stat-bar-fill";
+    barFill.style.width = `${percentage.toFixed(1)}%`;
+
+    barTrack.appendChild(barFill);
+    li.append(rowHeader, barTrack);
+    partyStatsList.appendChild(li);
+  });
+
+  partyStatsSection.hidden = false;
 }
 
 // US14: Suodatus nimellä (ääkköset ja kirjainkoko huomioiden)

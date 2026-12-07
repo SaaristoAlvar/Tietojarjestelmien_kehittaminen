@@ -57,6 +57,24 @@
       <!-- US03: Lataus-, tyhjä- ja virhetilat -->
       <div id="status-area" class="status-area" aria-live="polite"></div>
 
+
+      <!-- Puolueiden prosenttiosuudet valitussa vaalipiirissä -->
+      <section
+        id="party-stats-section"
+        class="party-stats"
+        aria-label="Puolueiden osuudet vaalipiirissä"
+        hidden
+      >
+        <div class="party-stats-header">
+          <h2 id="party-stats-title" class="party-stats-title">
+            Puolueiden osuudet vaalipiirissä
+          </h2>
+          <p id="party-stats-summary" class="party-stats-summary"></p>
+        </div>
+        <ul id="party-stats-list" class="party-stats-list"></ul>
+      </section>
+
+
       <!-- US01 & US02: Edustajalista -->
       <section aria-label="Edustajalista">
         <ul id="mp-list" class="mp-list"></ul>
