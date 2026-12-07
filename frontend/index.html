@@ -59,7 +59,8 @@
       <div id="status-area" class="status-area" aria-live="polite"></div>
 
 
-      <!-- Puolueiden prosenttiosuudet valitussa vaalipiirissä -->
+
+        <!-- Puolueiden osuudet väripalkkina -->
       <section
         id="party-stats-section"
         class="party-stats"
@@ -67,12 +68,18 @@
         hidden
       >
         <div class="party-stats-header">
-          <h2 id="party-stats-title" class="party-stats-title">
-            Puolueiden osuudet vaalipiirissä
-          </h2>
-          <p id="party-stats-summary" class="party-stats-summary"></p>
+          <h2 id="party-stats-title" class="party-stats-title"></h2>
+          <span id="party-stats-summary" class="party-stats-summary"></span>
         </div>
-        <ul id="party-stats-list" class="party-stats-list"></ul>
+
+        <div
+          id="party-color-bar"
+          class="party-color-bar"
+          role="img"
+          aria-label="Puolueiden prosenttiosuudet väripalkkina"
+        ></div>
+
+        <ul id="party-stats-legend" class="party-stats-legend"></ul>
       </section>
 
 

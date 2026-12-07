@@ -116,11 +116,6 @@ const mpListEl = document.getElementById("mp-list");
 const mpDetailDialog = document.getElementById("mp-detail-dialog");
 const mpDetailContent = document.getElementById("mp-detail-content");
 
-const partyStatsSection = document.getElementById("party-stats-section");
-const partyStatsTitle = document.getElementById("party-stats-title");
-const partyStatsSummary = document.getElementById("party-stats-summary");
-const partyStatsList = document.getElementById("party-stats-list");
-
 // Sovelluksen tila
 let currentConstituencyId = "";
 let currentMps = [];
@@ -147,7 +142,7 @@ async function handleConstituencyChange() {
   const selectedId = constituencySelect.value;
   currentConstituencyId = selectedId;
   nameSearchInput.value = "";
-clearPartyStats();
+  clearPartyStats();
 
   if (!selectedId) {
     currentMps = [];
@@ -192,13 +187,14 @@ async function loadMpsForConstituency(constituencyId) {
     }
 
     statusAreaEl.innerHTML = "";
-    clearPartyStats();
+    renderPartyStats(currentMps);
     renderFilteredList();
   } catch (error) {
     if (requestId !== activeRequestId) return;
 
-    currentMps = []; clearPartyStats();
+    currentMps = [];
     mpListEl.innerHTML = "";
+    clearPartyStats();
     nameSearchInput.disabled = true;
     resultCountEl.textContent = "Tietojen haku epäonnistui.";
     showErrorStatus(
@@ -212,9 +208,8 @@ async function loadMpsForConstituency(constituencyId) {
 function fetchMockMps(constituencyId) {
   return new Promise((resolve) => {
     setTimeout(() => {
-     const members = MOCK_MPS.filter(
-        (mp) => constituencyId === "all" ||
-            mp.vaalipiiriId === constituencyId,
+      const members = MOCK_MPS.filter(
+        (mp) => constituencyId === "all" || mp.vaalipiiriId === constituencyId,
       );
       resolve({
         source: MOCK_RESPONSE_META.source,
@@ -273,7 +268,15 @@ async function fetchApiMps(constituencyId) {
   };
 }
 
-// Puolueiden prosenttiosuudet valitussa vaalipiirissä
+// Puolueiden prosenttiosuudet ja väripalkki valitussa vaalipiirissä
+function getPartyColorStyle(partyName) {
+  const bg = PARTY_COLORS[partyName] || "#94a3b8";
+  const text = ["#FFDE00", "#F5C542", "#61BF1A"].includes(bg)
+    ? "#222222"
+    : "#ffffff";
+  return { bg, text };
+}
+
 function calculatePartyStats(members) {
   const total = members.length;
   if (total === 0) return [];
@@ -297,74 +300,97 @@ function calculatePartyStats(members) {
       count,
       percentage: (count / total) * 100,
     }))
-    .sort(
-      (a, b) =>
-        b.count - a.count || a.party.localeCompare(b.party, "fi-FI"),
-    );
+    .sort((a, b) => b.count - a.count || a.party.localeCompare(b.party, "fi-FI"));
 }
 
 function clearPartyStats() {
-  if (!partyStatsSection || !partyStatsList) return;
-  partyStatsSection.hidden = true;
-  partyStatsList.innerHTML = "";
-  if (partyStatsSummary) partyStatsSummary.textContent = "";
+  const section = document.getElementById("party-stats-section");
+  const bar = document.getElementById("party-color-bar");
+  const legend = document.getElementById("party-stats-legend");
+  const summary = document.getElementById("party-stats-summary");
+
+  if (!section) return;
+  section.hidden = true;
+  if (bar) bar.innerHTML = "";
+  if (legend) legend.innerHTML = "";
+  if (summary) summary.textContent = "";
 }
 
-function renderPartyStats() {
-  if (!partyStatsSection || !partyStatsList) return;
+function renderPartyStats(members) {
+  const section = document.getElementById("party-stats-section");
+  const titleEl = document.getElementById("party-stats-title");
+  const summaryEl = document.getElementById("party-stats-summary");
+  const barEl = document.getElementById("party-color-bar");
+  const legendEl = document.getElementById("party-stats-legend");
 
-  const stats = calculatePartyStats(currentMps);
+  if (!section || !barEl || !legendEl) return;
+
+  const selectedValue = constituencySelect ? constituencySelect.value : "";
+  const selectedLabel =
+    constituencySelect && constituencySelect.selectedOptions[0]
+      ? constituencySelect.selectedOptions[0].textContent.trim()
+      : "";
+
+  // Näytetään vain, kun valikosta on valittu tietty vaalipiiri (ei "Kaikki edustajat")
+  const isAllSelected =
+    !selectedValue ||
+    selectedValue.toLowerCase() === "all" ||
+    selectedLabel.toLocaleLowerCase("fi-FI").includes("kaikki");
+
+  if (isAllSelected || !Array.isArray(members) || members.length === 0) {
+    clearPartyStats();
+    return;
+  }
+
+  const stats = calculatePartyStats(members);
   if (stats.length === 0) {
     clearPartyStats();
     return;
   }
 
-  const selectedConstituency = CONSTITUENCIES.find(
-    (c) => c.id === currentConstituencyId,
-  );
-  const constituencyName = selectedConstituency
-    ? selectedConstituency.name
-    : "Valittu vaalipiiri";
-
-  partyStatsTitle.textContent = `Puolueiden osuudet – ${constituencyName}`;
-  partyStatsSummary.textContent = `Yhteensä ${currentMps.length} edustajaa`;
-  partyStatsList.innerHTML = "";
+  titleEl.textContent = `Puolueiden osuudet – ${selectedLabel}`;
+  summaryEl.textContent = `Yhteensä ${members.length} edustajaa`;
+  barEl.innerHTML = "";
+  legendEl.innerHTML = "";
 
   stats.forEach(({ party, count, percentage }) => {
-    const li = document.createElement("li");
-    li.className = "party-stat-item";
+    const { bg, text } = getPartyColorStyle(party);
+    const pctText = `${percentage.toFixed(1).replace(".", ",")} %`;
 
-    const rowHeader = document.createElement("div");
-    rowHeader.className = "party-stat-row";
+    // 1. Väripalkin osa
+    const segment = document.createElement("div");
+    segment.className = "party-bar-segment";
+    segment.style.width = `${percentage}%`;
+    segment.style.backgroundColor = bg;
+    segment.style.color = text;
+    segment.title = `${party}: ${pctText} (${count} hlö)`;
 
-    const nameEl = document.createElement("span");
-    nameEl.className =
-      party === "Puolue tuntematon"
-        ? "party-stat-name party-stat-name--missing"
-        : "party-stat-name";
-    nameEl.textContent = party;
+    if (percentage >= 7) {
+      segment.textContent = `${Math.round(percentage)} %`;
+    }
+    barEl.appendChild(segment);
 
-    const valueEl = document.createElement("span");
-    valueEl.className = "party-stat-value";
-    const formattedPct = percentage.toFixed(1).replace(".", ",");
-    const seatLabel = count === 1 ? "1 edustaja" : `${count} edustajaa`;
-    valueEl.textContent = `${formattedPct} % (${seatLabel})`;
+    // 2. Selite palkin alle (tarkka prosentti + edustajamäärä)
+    const item = document.createElement("li");
+    item.className = "party-legend-item";
 
-    rowHeader.append(nameEl, valueEl);
+    const dot = document.createElement("span");
+    dot.className = "party-legend-dot";
+    dot.style.backgroundColor = bg;
 
-    const barTrack = document.createElement("div");
-    barTrack.className = "party-stat-bar-track";
+    const label = document.createElement("span");
+    label.className = "party-legend-name";
+    label.textContent = party;
 
-    const barFill = document.createElement("div");
-    barFill.className = "party-stat-bar-fill";
-    barFill.style.width = `${percentage.toFixed(1)}%`;
+    const value = document.createElement("span");
+    value.className = "party-legend-value";
+    value.textContent = `${pctText} (${count})`;
 
-    barTrack.appendChild(barFill);
-    li.append(rowHeader, barTrack);
-    partyStatsList.appendChild(li);
+    item.append(dot, label, value);
+    legendEl.appendChild(item);
   });
 
-  partyStatsSection.hidden = false;
+  section.hidden = false;
 }
 
 // US14: Suodatus nimellä (ääkköset ja kirjainkoko huomioiden)
@@ -441,6 +467,7 @@ function renderFilteredList() {
     mpListEl.appendChild(li);
   });
 }
+
 // US13: Lähde ja päivitysaika (ei arvata, jos tieto puuttuu)
 function updateMeta(source, updatedAt) {
   metaSourceEl.textContent = source || "Ei saatavilla";
