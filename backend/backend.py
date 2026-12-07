@@ -94,15 +94,15 @@ def constituency_name(value):
 
 def filter_by_constituency(members, value):
     target = constituency_name(value)
-    if target is None:
+    if target is None or value == "all":
         return members
 
     return [
         member for member in members
         if str(member.get("constituency", "")).lower()
-        == str(target).lower()
-        or str(member.get("viimeisinVaalipiiri", "")).lower()
-        == str(target).lower()
+           == str(target).lower()
+           or str(member.get("viimeisinVaalipiiri", "")).lower()
+           == str(target).lower()
     ]
 
 
