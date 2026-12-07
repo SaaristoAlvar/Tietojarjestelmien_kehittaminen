@@ -1,7 +1,7 @@
 // ============================================================
 // ASETUKSET: Vaihda USE_MOCK_DATA = false, kun backendin T08 API on valmis
 // ============================================================
-const USE_MOCK_DATA = false;
+const USE_MOCK_DATA = true;
 const API_BASE_URL =
   window.location.origin && window.location.origin !== "null"
     ? window.location.origin
@@ -212,8 +212,9 @@ async function loadMpsForConstituency(constituencyId) {
 function fetchMockMps(constituencyId) {
   return new Promise((resolve) => {
     setTimeout(() => {
-      const members = MOCK_MPS.filter(
-        (mp) => mp.vaalipiiriId === constituencyId,
+     const members = MOCK_MPS.filter(
+        (mp) => constituencyId === "all" ||
+            mp.vaalipiiriId === constituencyId,
       );
       resolve({
         source: MOCK_RESPONSE_META.source,
